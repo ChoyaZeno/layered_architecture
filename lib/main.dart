@@ -108,6 +108,8 @@ class MainApp extends StatelessWidget {
                 context.read<HudBloc>().add(const HudUpdateEvent());
               }).listen((_) {});
 
+              var toggle = false;
+
               return BlocListener<NotificationBloc, NotificationState>(
                 listener: (context, state) {
                   if (state case NotificationData(:final message)) {
@@ -120,59 +122,87 @@ class MainApp extends StatelessWidget {
                   }
                 },
                 child: OrientationBuilder(
-                  builder: (context, orientation) =>
+                  builder: (_, orientation) => Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [
                       BlocBuilder<SlotsCubit, SlotsState>(
-                    builder: (context, state) => ListView(
-                      physics: const PageViewScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      scrollDirection: orientation == Orientation.portrait
-                          ? Axis.vertical
-                          : Axis.horizontal,
-                      children: [
-                        for (var i = 0; i < state.slots.length + 4; i++)
-                          AspectRatio(
-                            aspectRatio: 16 / 9,
-                            child: Material(
-                              color: Colors.red,
-                              elevation: 1,
-                              child: InkWell(
-                                onTap: () {},
-                                child: Container(
-                                  decoration: DottedLineBoxDecoration(),
-                                  // const BoxDecoration(
-                                  //   color: Colors.red,
-                                  //   border: Border(
-                                  //     bottom: BorderSide(
-                                  //       color: Colors.black,
-                                  //       width: 2,
-                                  //     ),
-                                  //   ),
-                                  //   // border: Border.all(
-                                  //   //   color: Colors.black,
-                                  //   //   width: 2,
-                                  //   // ),
-                                  // ),
-                                  child: i == state.slots.length + 3
-                                      ? TextButton(
-                                          onPressed: () {
-                                            context
-                                                .read<SlotsCubit>()
-                                                .openSlot();
-                                          },
-                                          child: Text('Add'),
-                                        )
-                                      : Text(
-                                          'Hello, World!',
-                                          style: TextStyle(
-                                            fontSize: 24,
-                                          ),
-                                        ),
+                        builder: (context, state) => ListView(
+                          physics: const PageViewScrollPhysics(),
+                          padding: EdgeInsets.zero,
+                          scrollDirection: orientation == Orientation.portrait
+                              ? Axis.vertical
+                              : Axis.horizontal,
+                          children: [
+                            for (var i = 0; i < state.slots.length + 4; i++)
+                              AspectRatio(
+                                aspectRatio: 16 / 9,
+                                child: Material(
+                                  color: Colors.red,
+                                  elevation: 1,
+                                  child: InkWell(
+                                    onTap: () {},
+                                    child: Container(
+                                      decoration: DottedLineBoxDecoration(),
+                                      child: i == state.slots.length + 3
+                                          ? TextButton(
+                                              onPressed: () {
+                                                context
+                                                    .read<SlotsCubit>()
+                                                    .openSlot();
+                                              },
+                                              child: Text('Add'),
+                                            )
+                                          : Text(
+                                              'Hello, World!',
+                                              style: TextStyle(
+                                                fontSize: 24,
+                                              ),
+                                            ),
+                                    ),
+                                  ),
                                 ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      StatefulBuilder(
+                        builder: (BuildContext context, StateSetter setState) =>
+                            AnimatedPositioned(
+                          bottom: toggle == true ? -150.0 : 0,
+                          duration: const Duration(
+                            milliseconds: 600,
+                          ),
+                          curve: Curves.easeIn,
+                          child: GestureDetector(
+                            onTap: () => setState(() => toggle = !toggle),
+                            child: Container(
+                              height: 225,
+                              width: MediaQuery.of(context).size.width,
+                              color: Colors.yellow,
+                              child: ListView(
+                                scrollDirection: Axis.horizontal,
+                                children: [
+                                  SizedBox(
+                                    width: 230,
+                                    child: Image.asset(
+                                      'lib/images/coffee.png',
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 230,
+                                    color: Colors.blue,
+                                  ),
+                                  Container(
+                                    width: 230,
+                                    color: Colors.green,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 // Center(
